@@ -19,11 +19,19 @@ Most strings carry milliseconds; `sourceChangedAt` and `builtAt` may not, so par
 `GET /validators` and `GET /validator/{id}/series` hold their answers: the list is served for up to 60 seconds after it was read, and a series for up to 120 seconds.
 Their data can be that much older than `time`.
 
+## `GET /validators`
+
+| Field | Clock |
+|---|---|
+| `validators[].snapshotTs` | When the indexer read the block that this validator's `stake` comes from. For a validator that has left the consensus set, the time of its last reading. `null` without a snapshot. |
+
+`state`, `anomaly`, `windowMs` and `inConsensus` come from the latest indexer cycle, whose age `GET /health/indexer` reports.
+
 ## `GET /validator/{id}`
 
 | Field | Clock |
 |---|---|
-| `snapshot.ts` | Start of the indexer cycle that read this validator's stake and commission. `snapshot.blockNumber` is the finalized block read in that cycle. |
+| `snapshot.ts` | When the indexer read the block that this validator's stake and commission come from. `snapshot.blockNumber` is that block, finalized. |
 | `liveness.updatedAt` | When the indexer last wrote this validator's liveness verdict. |
 | `lastProduction.ts` | Estimated time of the last block this validator produced. The indexer derives it from the block's distance to the finalized head at the measured block rate. It is not the block header's timestamp. |
 | `epoch.endsAtMs` | Projected end of the current epoch: the remaining blocks at the measured block rate, counted from when the overview was assembled. A projection, not an observation. Unix milliseconds; may carry a fraction. |

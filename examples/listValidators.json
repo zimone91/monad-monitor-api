@@ -1,6 +1,6 @@
 {
   "network": "mainnet",
-  "count": 202,
+  "count": 212,
   "validators": [
     {
       "validatorId": "3",
@@ -9,8 +9,9 @@
       "anomaly": false,
       "windowMs": 300000,
       "inConsensus": true,
-      "stake": "232860291100498623426346631",
-      "lastProductionBlock": "108888413",
+      "stake": "223728407374771167611192570",
+      "snapshotTs": "2026-12-17T23:10:00.090Z",
+      "lastProductionBlock": "131710324",
       "name": "gmonads.com",
       "logoUrl": "/validator/3/logo?network=mainnet"
     },
@@ -19,10 +20,11 @@
       "authAddress": "0xF807da338Eb84E5C688eC4fd3D8dFBc9190Cf0fe",
       "state": "live",
       "anomaly": false,
-      "windowMs": 341035,
+      "windowMs": 403249,
       "inConsensus": true,
-      "stake": "110370201226034041447684858",
-      "lastProductionBlock": "108888275",
+      "stake": "142336999688377299111298939",
+      "snapshotTs": "2026-12-17T23:10:00.090Z",
+      "lastProductionBlock": "131710202",
       "name": "B-Harvest",
       "logoUrl": "/validator/4/logo?network=mainnet"
     },
@@ -33,11 +35,12 @@
       "anomaly": false,
       "windowMs": 300000,
       "inConsensus": true,
-      "stake": "159262191872592695867546488",
-      "lastProductionBlock": "108888427",
+      "stake": "230105462836865647815269117",
+      "snapshotTs": "2026-12-17T23:10:00.090Z",
+      "lastProductionBlock": "131710244",
       "name": "Alchemy",
       "logoUrl": "/validator/5/logo?network=mainnet"
     }
   ],
-  "time": "2026-09-29T00:03:46.839Z"
+  "time": "2026-12-17T23:12:32.675Z"
 }

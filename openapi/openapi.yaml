@@ -3,7 +3,7 @@
 openapi: "3.1.0"
 info:
   title: "Monad Monitor API"
-  version: "1.0.0-beta.4"
+  version: "1.0.0-beta.5"
   description: "Read-only API for Monad validator data. Every reading carries its own timestamp, and every JSON response carries `time`, the moment it was generated. Beta, no SLA. Independent project, not affiliated with the Monad Foundation."
   license:
     name: MIT
@@ -28,7 +28,7 @@ paths:
       tags:
         - validators
       summary: "List validators"
-      description: "All validators this service tracks on the network, ordered by id, as light summaries (at most 500). Validators that have left the consensus set are listed too: entries carry no `status`, and `inConsensus` is `false` for them. Entries carry no observation time of their own: they come from the latest indexer cycle, whose age `GET /health/indexer` reports; `time` is the response time. The list is read at most every 30 seconds and is served for up to 60 seconds after its read, so it can be up to a minute older than `time`.\n\nCache: `public, max-age=60`. Rate class heavy: 120 requests per minute."
+      description: "All validators this service tracks on the network, ordered by id, as light summaries (at most 500). Validators that have left the consensus set are listed too: entries carry no `status`, and `inConsensus` is `false` for them. `stake` has its own clock, `snapshotTs`: for a validator in the set, the latest indexer cycle, or an earlier one when its last reading failed; for a validator that has left, the time of the last stake ever recorded. To add up the stake of the network, take only the entries with `inConsensus: true`. `state`, `anomaly`, `windowMs` and `inConsensus` come from the latest indexer cycle, whose age `GET /health/indexer` reports; `time` is the response time. The list is read at most every 30 seconds and is served for up to 60 seconds after its read, so it can be up to a minute older than `time`.\n\nCache: `public, max-age=60`. Rate class heavy: 120 requests per minute."
       parameters:
         - "$ref": "#/components/parameters/Network"
       responses:
@@ -49,11 +49,11 @@ paths:
                 "$ref": "#/components/schemas/ValidatorList"
               examples:
                 live:
-                  summary: "Live response, captured 2026-09-29T00:03:46Z"
-                  description: "curl -sS 'https://api.zim.one/v1/validators?network=mainnet'; validators truncated to 3 of 202"
+                  summary: "Live response, captured 2026-12-17T23:12:32Z"
+                  description: "curl -sS 'https://api.zim.one/v1/validators?network=mainnet'; validators truncated to 3 of 212"
                   value:
                     network: mainnet
-                    count: 202
+                    count: 212
                     validators:
                       - validatorId: "3"
                         authAddress: "0xA63dd8Fc7303BDD6cd66A66a49d4171146f89809"
@@ -61,18 +61,20 @@ paths:
                         anomaly: false
                         windowMs: 300000
                         inConsensus: true
-                        stake: "232860291100498623426346631"
-                        lastProductionBlock: "108888413"
+                        stake: "223728407374771167611192570"
+                        snapshotTs: "2026-12-17T23:10:00.090Z"
+                        lastProductionBlock: "131710324"
                         name: gmonads.com
                         logoUrl: "/validator/3/logo?network=mainnet"
                       - validatorId: "4"
                         authAddress: "0xF807da338Eb84E5C688eC4fd3D8dFBc9190Cf0fe"
                         state: live
                         anomaly: false
-                        windowMs: 341035
+                        windowMs: 403249
                         inConsensus: true
-                        stake: "110370201226034041447684858"
-                        lastProductionBlock: "108888275"
+                        stake: "142336999688377299111298939"
+                        snapshotTs: "2026-12-17T23:10:00.090Z"
+                        lastProductionBlock: "131710202"
                         name: B-Harvest
                         logoUrl: "/validator/4/logo?network=mainnet"
                       - validatorId: "5"
@@ -81,11 +83,12 @@ paths:
                         anomaly: false
                         windowMs: 300000
                         inConsensus: true
-                        stake: "159262191872592695867546488"
-                        lastProductionBlock: "108888427"
+                        stake: "230105462836865647815269117"
+                        snapshotTs: "2026-12-17T23:10:00.090Z"
+                        lastProductionBlock: "131710244"
                         name: Alchemy
                         logoUrl: "/validator/5/logo?network=mainnet"
-                    time: "2026-09-29T00:03:46.839Z"
+                    time: "2026-12-17T23:12:32.675Z"
         "400":
           "$ref": "#/components/responses/BadRequest"
         "429":
@@ -1372,6 +1375,7 @@ components:
         - windowMs
         - inConsensus
         - stake
+        - snapshotTs
         - lastProductionBlock
         - name
         - logoUrl
@@ -1408,8 +1412,14 @@ components:
           type:
             - string
             - "null"
-          description: "Consensus stake from the latest snapshot, wei as a decimal integer string; null without a snapshot."
+          description: "Consensus stake from the latest snapshot of this validator, taken at `snapshotTs`, wei as a decimal integer string; null without a snapshot. For a validator that has left the consensus set (`inConsensus` is `false`) it is the last stake ever recorded, not a current one."
           pattern: "^[0-9]+$"
+        snapshotTs:
+          type:
+            - string
+            - "null"
+          description: "When the snapshot behind `stake` was taken (UTC), as `snapshot.ts` in `GET /validator/{id}`; null without a snapshot."
+          format: date-time
         lastProductionBlock:
           type:
             - string

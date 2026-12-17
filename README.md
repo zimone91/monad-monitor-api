@@ -95,7 +95,7 @@ Read `confidence` and `coverage` next to `value`.
 - `null` means not measured or not available. It never means zero.
 - Check `status` before reading a validator's numbers. `NotInSet` means it is no longer in the consensus set: its `stake`, `commission` and `snapshot` are then the last values ever recorded for it, and everything that needs current membership — APR, rank by stake, voting weight, average blocks per epoch, stake changes, the reliability score — is `null`. A validator that left is not a validator scoring zero.
 - `status` is `null` when this service cannot tell: the indexer's newest snapshot cycle is too old to say what the set is, or there is no stake reading for the validator yet. `GET /health/indexer` shows how old the newest cycle is.
-- `GET /validators` lists every validator the indexer tracks, including those that have left the set. Its entries carry no `status`: `inConsensus: false` marks a validator that left.
+- `GET /validators` lists every validator the indexer tracks, including those that have left the set. Its entries carry no `status`: `inConsensus: false` marks a validator that left. The `stake` of an entry is as old as its `snapshotTs`, and for a validator that left it is the last stake ever recorded. To add up the stake of the network, take only the entries with `inConsensus: true`.
 - `time` is when the response was generated. Each reading carries its own clock: `snapshot.ts`, `computedAt`, `observedTo`, `fetchedAt`.
 - `exact: false` or `status: "partial"` means the totals are a lower bound.
 - The reliability score is this API's own method, not a value the network publishes. Compare scores only within one `configVersion`.
@@ -206,12 +206,12 @@ curl -s https://api.zim.one/v1/openapi.json | jq -r '.openapi, .info.version, .s
 
 ## Verify a release
 
-This README describes release `v1.0.0-beta.4`.
+This README describes release `v1.0.0-beta.5`.
 Its date is in [CHANGELOG.md](CHANGELOG.md); while the changelog says `unreleased`, there is nothing to download yet.
 Each release carries `openapi.yaml`, a `SHA256SUMS` file and a build provenance attestation for both.
 
 ```sh
-gh release download v1.0.0-beta.4 --repo zimone91/monad-monitor-api --pattern openapi.yaml --pattern SHA256SUMS
+gh release download v1.0.0-beta.5 --repo zimone91/monad-monitor-api --pattern openapi.yaml --pattern SHA256SUMS
 sha256sum -c SHA256SUMS
 gh attestation verify openapi.yaml --repo zimone91/monad-monitor-api
 ```
@@ -261,6 +261,7 @@ Details: [docs/errors.md](docs/errors.md).
 Not verifiable from outside: the API keeps no access logs.
 For a request that fails inside the server, it records the path, the time and the error, never the client address or the query string.
 Client IP addresses serve only as rate-limit keys, are held in memory for at most ten minutes, and are never written to disk.
+It counts requests per route and status class, with this project's own requests counted apart, and keeps no address, user agent or query string with these counts.
 
 ## Terms of use
 

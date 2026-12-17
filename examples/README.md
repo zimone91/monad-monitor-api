@@ -5,15 +5,15 @@ the response body exactly as returned, except that long arrays keep only their
 first entries; the last column names every cut. Nothing else is edited. The same
 bodies are the `live` examples in `openapi/openapi.yaml`.
 
-Every capture is taken on `/v1`, the documented prefix, from the deployed
-release this documentation describes.
+Every capture is taken on `/v1`, the documented prefix, from the release that
+was deployed at the time of the capture.
 
 `time` in each body is the moment the server generated it. The capture time
 below is the client clock (UTC) read immediately before the request.
 
 | File | Operation | Captured (UTC) | Command | Truncation |
 |---|---|---|---|---|
-| `listValidators.json` | `GET /validators` | 2026-09-29T00:03:46Z | `curl -sS 'https://api.zim.one/v1/validators?network=mainnet'` | `validators` truncated to 3 of 202 |
+| `listValidators.json` | `GET /validators` | 2026-12-17T23:12:32Z | `curl -sS 'https://api.zim.one/v1/validators?network=mainnet'` | `validators` truncated to 3 of 212 |
 | `getValidator.json` | `GET /validator/{id}` | 2026-09-29T00:03:48Z | `curl -sS 'https://api.zim.one/v1/validator/109?network=mainnet'` | not truncated |
 | `getValidatorScore.json` | `GET /validator/{id}/score` | 2026-09-29T00:03:49Z | `curl -sS 'https://api.zim.one/v1/validator/109/score?network=mainnet'` | `breakdown` truncated to 5 of 6 |
 | `getValidatorRecord.json` | `GET /validator/{id}/record` | 2026-11-05T03:30:57Z | `curl -sS 'https://api.zim.one/v1/validator/109/record?network=mainnet'` | not truncated |

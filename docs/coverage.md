@@ -27,6 +27,8 @@ This page lists the fields that say how complete a reading is.
 
 ## Slots: the open epoch is always partial
 
+A slot counts as produced when its block is in the finalized chain, and as missed when the chain skipped its round.
+
 An epoch counts as fully observed only when one unbroken stretch of round data runs from the epoch before it into the epoch after it.
 The current epoch has no successor yet.
 A ledger that includes it therefore reads `status: "partial"` and `exact: false`; that is its normal state.

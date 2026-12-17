@@ -5,6 +5,18 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.0.0-beta.5] - 2026-12-18
+
+### Added
+
+- `snapshotTs` in every entry of `GET /validators`: when the snapshot behind `stake` was taken, as `snapshot.ts` in `GET /validator/{id}`. `null` without a snapshot.
+
+### Fixed
+
+- `GET /validator/{id}/slots` counted 73 rounds of 14 validators, between 2026-07-27 and 2026-12-16, as produced although the chain had skipped them. Usually the block arrived shortly before the round timed out, too late for the chain. These rounds are now in `missed` and `missedRounds`. On the day of this release, six of them are within the 200 epochs that the endpoint returns at most, one each for six validators. If you store its responses, fetch them again. The reliability score uses the same counts, so a validator's score was slightly too high while such a round was in the 7-day window. A round now counts as produced only when its block is in the finalized chain.
+- The description of `GET /validators` said that every entry comes from the latest indexer cycle. For a validator that has left the consensus set, `stake` is the last one ever recorded. To add up the stake of the network, take only the entries with `inConsensus: true`.
+- `docs/time-fields.md` called `snapshot.ts` in `GET /validator/{id}` the start of the indexer cycle. Since 2026-10-12 it is the moment when the indexer read the block that the stake and the commission come from.
+
 ## [1.0.0-beta.4] - 2026-11-19
 
 The API has served this version since 2026-11-16, and the two logo additions since 2026-11-08, when `info.version` was still `1.0.0-beta.3`.
