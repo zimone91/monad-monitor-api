@@ -23,8 +23,9 @@ name: Pages
 #                   failed too, so a red result is published as red; it fails
 #                   when a part is missing, and the previous site stays up with
 #                   its old dates showing.
-#   pages           deploys, then fetches every published file back and checks
-#                   that contract.json is the one this run wrote.
+#   pages           deploys whenever the site was built, a failed check
+#                   included, then fetches every published file back and
+#                   checks that contract.json is the one this run wrote.
 #
 # Triggers: every push to main (new content), nightly (the badges and the
 # contract date stay current without commits), and by hand.
@@ -138,6 +139,7 @@ jobs:
 
   pages:
     needs: site
+    if: ${{ !cancelled() && needs.site.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
